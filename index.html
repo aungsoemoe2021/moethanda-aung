@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>အစ်မအတွက် မွေးနေ့ - ကြိုဆိုစာမျက်နှာ (ဂီတပါ)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* SPLASH / ENTRY PAGE STYLES */
+        .splash-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #ffdab9, #ffb47b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100000;
+            font-family: 'Segoe UI', 'Poppins', 'Noto Sans Myanmar', system-ui, sans-serif;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+            backdrop-filter: blur(2px);
+        }
+
+        .splash-card {
+            background: rgba(255, 245, 235, 0.96);
+            border-radius: 80px;
+            padding: 40px 35px;
+            text-align: center;
+            max-width: 500px;
+            width: 85%;
+            box-shadow: 0 30px 45px rgba(0, 0, 0, 0.3), 0 0 0 8px rgba(255, 215, 170, 0.7);
+            animation: floatGlow 1.8s infinite alternate;
+            backdrop-filter: blur(6px);
+            border: 2px solid #ffb87c;
+        }
+
+        @keyframes floatGlow {
+            0% { transform: scale(1); box-shadow: 0 30px 45px rgba(0, 0, 0, 0.2), 0 0 0 8px #ffd2a5; }
+            100% { transform: scale(1.02); box-shadow: 0 40px 55px rgba(0, 0, 0, 0.3), 0 0 0 12px #ffaa66; }
+        }
+
+        .splash-title {
+            font-size: 2.4rem;
+            font-weight: bold;
+            color: #b34100;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 0 #ffcf9a;
+        }
+
+        .splash-sub {
+            font-size: 1.3rem;
+            margin: 20px 0 12px;
+            color: #a35123;
+            font-weight: 500;
+        }
+
+        .heart-icon {
+            font-size: 4rem;
+            display: inline-block;
+            animation: heartbeat 1s infinite ease;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); text-shadow: 0 0 8px red; }
+            100% { transform: scale(1); }
+        }
+
+        .countdown-timer {
+            font-size: 4.5rem;
+            font-weight: 800;
+            background: #ffedd5;
+            display: inline-block;
+            padding: 0px 35px;
+            border-radius: 80px;
+            margin: 15px 0;
+            letter-spacing: 8px;
+            color: #e6632e;
+            font-family: monospace;
+            box-shadow: inset 0 -2px 0 #b97f52, 0 8px 18px rgba(0,0,0,0.1);
+        }
+
+        .click-btn {
+            background: #f08c4b;
+            border: none;
+            color: white;
+            font-size: 1.7rem;
+            font-weight: bold;
+            padding: 16px 30px;
+            margin-top: 20px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            box-shadow: 0 6px 0 #81431a;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .click-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #81431a;
+        }
+
+        .music-warning {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            background: #fff0e0;
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: #b65628;
+        }
+
+        .footer-love {
+            margin-top: 25px;
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        /* HIDE MAIN PAGE INITIALLY */
+        .main-page-wrapper {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.7s ease;
+        }
+
+        .main-page-wrapper.show-main {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* small adjustments */
+        @media (max-width: 550px) {
+            .splash-title { font-size: 1.8rem; }
+            .countdown-timer { font-size: 3rem; letter-spacing: 4px; }
+            .click-btn { font-size: 1.3rem; padding: 12px 24px; }
+        }
+    </style>
+    <!-- include original main page styles (inline from original) + extra -->
+    <style>
+        /* ##########  MAIN PAGE STYLES (from original) ########## */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: linear-gradient(145deg, #ffe9b0 0%, #ffd5a4 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+            color: #3b2a1f;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+            transition: background 0.5s ease;
+        }
+
+        #heartCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .home-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px 25px 60px 25px;
+            position: relative;
+            z-index: 10;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 48px;
+        }
+
+        .home-container:hover {
+            background-color: rgba(255, 220, 180, 0.2);
+            box-shadow: 0 0 0 3px rgba(255, 140, 100, 0.3);
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 245, 220, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 70px;
+            padding: 30px 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid #ffcf9a;
+        }
+
+        .myanmar-greeting {
+            font-size: 2.3rem;
+            font-weight: bold;
+            color: #c24507;
+            text-shadow: 3px 3px 0 #ffd58c;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .birthday-main-text {
+            font-size: 1.7rem;
+            background: #fff0e0;
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 50px;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
+            color: #b33f00;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .body-image-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            justify-content: center;
+            align-items: center;
+            margin: 35px 0;
+        }
+
+        .big-birthday-card {
+            flex: 1;
+            min-width: 260px;
+            background: #fffaf2;
+            border-radius: 55px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s ease;
+        }
+
+        .big-birthday-card:hover {
+            transform: scale(1.01);
+        }
+
+        .main-img {
+            width: 100%;
+            max-width: 350px;
+            border-radius: 45px;
+            object-fit: cover;
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.2);
+            border: 4px solid #ffc48a;
+            cursor: pointer;
+        }
+
+        .body-img-tag {
+            font-size: 1rem;
+            margin-top: 12px;
+            background: #ffe1b9;
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 40px;
+        }
+
+        .many-buttons-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            margin: 35px 0 25px;
+        }
+
+        .fun-btn {
+            background: #f08c4b;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fun-btn:active {
+            transform: scale(0.96);
+        }
+
+        .fun-btn.special-pink {
+            background: #e84393;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin: 20px 0 15px;
+        }
+
+        .music-btn, .home-btn {
+            border: none;
+            background: #fea82f;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 14px 28px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 0 #7b3a0c;
+            font-family: inherit;
+        }
+
+        .music-btn:active, .home-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #7b3a0c;
+        }
+
+        .home-btn {
+            background: #3f7e6b;
+            box-shadow: 0 6px 0 #1f4b3e;
+        }
+
+        .slider-section {
+            margin: 60px 0 40px;
+            background: #ffefdb;
+            border-radius: 65px;
+            padding: 20px 20px 35px 20px;
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .slider-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #b64926;
+        }
+
+        .slider-container {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            overflow: hidden;
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            background: #fce6ce;
+        }
+
+        .slides-wrapper {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.25, 0.1, 0.2, 1);
+        }
+
+        .slide {
+            min-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .slide img {
+            width: 100%;
+            height: auto;
+            max-height: 480px;
+            object-fit: cover;
+            display: block;
+            border-radius: 45px;
+        }
+
+        .slider-dots {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .dot {
+            height: 14px;
+            width: 14px;
+            margin: 0 6px;
+            background-color: #ddb582;
+            border-radius: 50%;
+            display: inline-block;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+
+        .dot.active {
+            background-color: #c24507;
+            transform: scale(1.2);
+        }
+
+        .about-section {
+            background: #fff2e5;
+            border-radius: 55px;
+            padding: 35px 30px;
+            margin: 45px 0;
+            text-align: center;
+            border-left: 12px solid #ffa559;
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .about-section h2 {
+            font-size: 2rem;
+            color: #9b3e0b;
+            margin-bottom: 18px;
+        }
+
+        .about-section p {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            max-width: 750px;
+            margin: 0 auto;
+            background: #fffbf5;
+            padding: 20px;
+            border-radius: 40px;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 45px;
+            font-size: 1rem;
+            background: #ffdec2;
+            padding: 12px;
+            border-radius: 40px;
+            color: #6b3a1c;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: #2c2c2cee;
+            backdrop-filter: blur(12px);
+            color: #ffecb3;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            z-index: 10000;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        @media (max-width: 700px) {
+            .myanmar-greeting { font-size: 1.6rem; }
+            .birthday-main-text { font-size: 1.2rem; }
+            .about-section p { font-size: 1rem; }
+            .fun-btn { padding: 8px 18px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ########### SPLASH / ENTRY PAGE ########### -->
+    <div class="splash-page" id="splashPage">
+        <div class="splash-card">
+            <div class="heart-icon">💖🎈</div>
+            <div class="splash-title">အစ်မရေ မွေးနေ့အထူး</div>
+            <div class="splash-sub">🌸 နွေးထွေးသော ဖိတ်ခေါ်ချက် 🌸</div>
+            <div style="margin: 10px 0;">
+                <button class="click-btn" id="splashClickBtn">✨ Click Here ✨</button>
+            </div>
+            <div class="music-warning" id="musicNotifySplash">
+                🎵 ဂီတဖွင့်ရန် နှိပ်ပါ ➕ ပင်မစာမျက်နှာသို့ ၃ စက္ကန့်
+            </div>
+            <div id="countdownDisplay" class="countdown-timer" style="margin-top: 10px;">--</div>
+            <div class="footer-love">💕 ချစ်လှစွာသောမောင်လေး 💕</div>
+        </div>
+    </div>
+
+    <!-- ########### MAIN PAGE WRAPPER (hidden at first) ########### -->
+    <div class="main-page-wrapper" id="mainPageWrapper">
+        <canvas id="heartCanvas"></canvas>
+        <audio id="birthdayMusic" loop preload="auto">
+            <source src="happy_brithday.mp3" type="audio/mpeg">
+        </audio>
+
+        <div class="home-container" id="mainHomeContainer">
+            <div class="hero-section">
+                <div class="myanmar-greeting">🎂 မွေးနေ့ဂုဏ်ပြုပါတယ် အစ်မရေ! 🎉</div>
+                <div class="birthday-main-text">🥳 ပျော်ရွှင်စရာ မွေးနေ့ဖြစ်ပါစေ 🥳</div>
+                <div style="margin-top: 12px; font-size: 1.2rem;">✨ "အစ်မ အတွက် အချစ်နဲ့ ပျော်ရွှင်မှုများစွာ ရရှိ ပါစေ" ✨</div>
+                <div class="action-buttons">
+                    <button class="music-btn" id="musicBtn">🎵 မွေးနေ့သီချင်းဖွင့်ရန်/ရပ်ရန် 🎵</button>
+                </div>
+            </div>
+
+            <div class="many-buttons-group">
+                <button class="fun-btn" data-action="confetti">🎉 ပျော်ရွှင်စရာ 🎉</button>
+                <button class="fun-btn special-pink" data-action="pinkGlow">🌸 ပန်းရောင်အလင်း 🌸</button>
+                <!-- extra fun buttons hidden but keep as per original design, but we include them anyway -->
+                <button class="fun-btn flower" data-action="flowerShower" style="display:none;">🌼 ပန်းဝတ်ရည်များ 🌼</button>
+                <button class="fun-btn star" data-action="starBurst" style="display:none;">⭐ ကြယ်ပွင့်များ ⭐</button>
+                <button class="fun-btn" data-action="bigSurprise" style="display:none;">🎁 အံ့အားသင့်စရာ 🎁</button>
+            </div>
+
+            <div class="body-image-section">
+                <div class="big-birthday-card">
+                    <img class="main-img" id="bodyImage" src="photo1.jpg" alt="အစ်မအတွက် body ပုံ">
+                    <div class="body-img-tag">🎀 အစ်မရဲ့ နေ့ထူးနေ့မြတ်  လေးပါ🎀</div>
+                </div>
+                <div class="big-birthday-card">
+                    <img class="main-img" id="singleImage" src="image1.jpg" alt="နောက်ထပ် မွေးနေ့ပုံ">
+                    <div class="body-img-tag">🌸 ပျော်ရွှင်စရာ ပုံလေး 🌸</div>
+                </div>
+            </div>
+
+            <div class="slider-section">
+                <div class="slider-title">📸 အစ်မအတွက် ဓာတ်ပုံများ 📸</div>
+                <div class="slider-container">
+                    <div class="slides-wrapper" id="slidesWrapper">
+                        <div class="slide"><img src="1.jpg" alt="ပုံ ၁"></div>
+                        <div class="slide"><img src="2.jpg" alt="ပုံ ၂"></div>
+                        <div class="slide"><img src="3.jpg" alt="ပုံ ၃"></div>
+                        <div class="slide"><img src="4.jpg" alt="ပုံ ၄"></div>
+                        <div class="slide"><img src="5.jpg" alt="ပုံ ၅"></div>
+                    </div>
+                </div>
+                <div class="slider-dots" id="sliderDots"></div>
+                <div style="text-align: center; margin-top: 15px; font-style: italic; color:#a75527;">✨ အလိုအလျောက်လှည့်ပတ်နေပါသည် ✨</div>
+            </div>
+
+            <div class="about-section" id="aboutSection">
+                <h2>🌟 အစ်မအကြောင်း 🌟</h2>
+                <p>ဒီနေ့ဟာ ကျွန်တော်တို့ရဲ့ ချစ်ရတဲ့အစ်မကြီးရဲ့ မွေးနေ့ဖြစ်ပါတယ်။ အမဟာ မိသားစုအတွက် အလင်းရောင်တစ်ခုပါ။
+                    ပျော်ရွှင်မှု၊ ကရုဏာနဲ့ ခွန်အားကို ပေးစွမ်းတဲ့အစ်မကို ကျေးဇူးအများကြီးတင်ပါတယ်။
+                    ဒီအခမ်းအနားလေးက အစ်မရဲ့ဘဝမှာ ပျော်ရွှင်ဖွယ်ရာအခိုက်အတန့်တွေ ဖန်တီးပေးပါစေ။
+                    အမ ရဲ့အနာဂတ်ခရီးလမ်းမှာ အောင်မြင်ခြင်း၊ ကျန်းမာခြင်းနှင့် ချစ်ခြင်းမေတ္တာများ ပြည့်စုံပါစေ။ 💖</p>
+                <p style="margin-top: 20px; font-weight: bold;">🎂 "အမ မွေးနေ့မှာ ပျော်ရွှင်စရာအထူးနေ့လေးဖြစ်ပါစေ" 🎂</p>
+            </div>
+
+            <div class="footer-note">
+                ❤️ မေတ္တာများစွာဖြင့် မောင်လေး  ❤️
+            </div>
+
+            <div class="action-buttons">
+                <button class="home-btn" id="homeBtn">🏠 ပင်မစာမျက်နှာ သို့ 🏠</button>
+            </div>
+        </div>
+        <div id="toastMsg" class="toast-msg">✨ Message ✨</div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- SPLASH LOGIC ----------
+            const splashPage = document.getElementById('splashPage');
+            const mainWrapper = document.getElementById('mainPageWrapper');
+            const splashClickBtn = document.getElementById('splashClickBtn');
+            const countdownSpan = document.getElementById('countdownDisplay');
+            let countdownInterval = null;
+            let countdownValue = 3;   // 3 sec countdown
+            let transitionStarted = false;
+
+            // Music handling for main page (global audio)
+            const musicAudio = document.getElementById('birthdayMusic');
+            const musicBtn = document.getElementById('musicBtn');
+            let isMusicPlaying = false;
+
+            function showToastMsg(text) {
+                const toast = document.getElementById('toastMsg');
+                if (toast) {
+                    toast.innerText = text;
+                    toast.classList.add('show');
+                    setTimeout(() => toast.classList.remove('show'), 2200);
+                }
+            }
+
+            // function to trigger main page reveal after countdown
+            function revealMainPageAndPlayMusic() {
+                if (transitionStarted) return;
+                transitionStarted = true;
+                if (countdownInterval) clearInterval(countdownInterval);
+                // Fade out splash
+                splashPage.style.opacity = '0';
+                splashPage.style.visibility = 'hidden';
+                splashPage.style.transition = 'opacity 0.5s ease, visibility 0.5s';
+                // Show main page
+                mainWrapper.classList.add('show-main');
+                // Initialize all main page components (canvas, slider, events etc)
+                initMainPageFeatures();
+                // Attempt to play music automatically after transition
+                musicAudio.play().then(() => {
+                    isMusicPlaying = true;
+                    if (musicBtn) musicBtn.innerHTML = '🎵 သီချင်းဖွင့်နေသည် (ရပ်ရန်) 🎵';
+                    showToastMsg("🎶 မွေးနေ့သီချင်း စတင်ဖွင့်လှစ်လိုက်ပါပြီ 🎶");
+                }).catch(() => {
+                    isMusicPlaying = false;
+                    if (musicBtn) musicBtn.innerHTML = '🎵 မွေးနေ့သီချင်းဖွင့်ရန် 🎵';
+                    showToastMsg("🔊 ဂီတဖွင့်ရန် ခလုတ်ကိုနှိပ်ပါ");
+                });
+                // extra confetti upon entry
+                if (typeof canvasConfetti !== 'undefined') canvasConfetti({ particleCount: 200, spread: 70, origin: { y: 0.7 } });
+                else {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1';
+                    script.onload = () => canvasConfetti({ particleCount: 180, spread: 80 });
+                    document.head.appendChild(script);
+                }
+                showToastMsg("🎂 အစ်မရေ မွေးနေ့ဂုဏ်ပြုပါတယ်! ပင်မစာမျက်နှာသို့ ကြိုဆိုပါတယ် 🎂");
+            }
+
+            function startCountdown() {
+                if (countdownInterval) clearInterval(countdownInterval);
+                countdownValue = 3;
+                countdownSpan.innerText = countdownValue;
+                countdownInterval = setInterval(() => {
+                    countdownValue -= 1;
+                    countdownSpan.innerText = countdownValue >= 0 ? countdownValue : "GO!";
+                    if (countdownValue <= 0) {
+                        clearInterval(countdownInterval);
+                        revealMainPageAndPlayMusic();
+                    }
+                }, 1000);
+            }
+
+            splashClickBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                // already transition started? prevent double
+                if (transitionStarted) return;
+                // start countdown display 3 2 1 go
+                startCountdown();
+                // also show "Opening music & main page" message
+                const notifyDiv = document.getElementById('musicNotifySplash');
+                if (notifyDiv) notifyDiv.innerText = "🎶 ဂီတဖွင့်ပြီး ပင်မစာမျက်နှာသို့ ပြောင်းလဲနေပါပြီ...";
+                // small confetti effect on click
+                if (typeof canvasConfetti !== 'undefined') canvasConfetti({ particleCount: 60, spread: 50, origin: { y: 0.6 } });
+            });
+
+            // Main page features initialization (only once after splash)
+            let mainInitialized = false;
+            function initMainPageFeatures() {
+                if (mainInitialized) return;
+                mainInitialized = true;
+
+                // Heart balloons canvas logic
+                const canvas = document.getElementById('heartCanvas');
+                const ctx = canvas.getContext('2d');
+                let hearts = [];
+                let animationId = null;
+                let canvasWidth, canvasHeight;
+
+                function resizeCanvas() {
+                    canvasWidth = window.innerWidth;
+                    canvasHeight = window.innerHeight;
+                    canvas.width = canvasWidth;
+                    canvas.height = canvasHeight;
+                }
+
+                class HeartBalloon {
+                    constructor(x, y, size, speedX, speedY, color, opacity) {
+                        this.x = x; this.y = y; this.size = size; this.speedX = speedX; this.speedY = speedY;
+                        this.color = color; this.opacity = opacity; this.rotation = Math.random() * Math.PI * 2;
+                        this.rotSpeed = (Math.random() - 0.5) * 0.02;
+                    }
+                    draw(ctx) {
+                        ctx.save();
+                        ctx.translate(this.x, this.y);
+                        ctx.rotate(this.rotation);
+                        ctx.globalAlpha = this.opacity;
+                        ctx.beginPath();
+                        const s = this.size;
+                        ctx.moveTo(0, s * 0.3);
+                        ctx.bezierCurveTo(-s * 0.5, -s * 0.2, -s * 0.8, s * 0.4, 0, s * 0.9);
+                        ctx.bezierCurveTo(s * 0.8, s * 0.4, s * 0.5, -s * 0.2, 0, s * 0.3);
+                        ctx.fillStyle = this.color;
+                        ctx.fill();
+                        ctx.globalAlpha = 1;
+                        ctx.restore();
+                    }
+                    update() {
+                        this.x += this.speedX;
+                        this.y += this.speedY;
+                        this.rotation += this.rotSpeed;
+                        if (this.x + this.size < 0) this.x = canvasWidth + this.size;
+                        if (this.x - this.size > canvasWidth) this.x = -this.size;
+                        if (this.y + this.size < 0) this.y = canvasHeight + this.size;
+                        if (this.y - this.size > canvasHeight) this.y = -this.size;
+                    }
+                }
+                function initHearts(count) {
+                    hearts = [];
+                    const heartColors = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ffb3c6', '#ffc2d1', '#e5383b', '#ff6d6d'];
+                    for (let i = 0; i < count; i++) {
+                        const size = 18 + Math.random() * 28;
+                        const x = Math.random() * canvasWidth;
+                        const y = Math.random() * canvasHeight;
+                        const speedX = (Math.random() - 0.5) * 1.2;
+                        const speedY = (Math.random() - 0.5) * 0.8 + 0.3;
+                        const color = heartColors[Math.floor(Math.random() * heartColors.length)];
+                        const opacity = 0.6 + Math.random() * 0.4;
+                        hearts.push(new HeartBalloon(x, y, size, speedX, speedY, color, opacity));
+                    }
+                }
+                function animateHearts() {
+                    if (!ctx) return;
+                    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+                    for (let heart of hearts) { heart.update(); heart.draw(ctx); }
+                    animationId = requestAnimationFrame(animateHearts);
+                }
+                function startHeartAnimation() {
+                    if (animationId) cancelAnimationFrame(animationId);
+                    resizeCanvas();
+                    initHearts(50);
+                    animateHearts();
+                }
+                window.addEventListener('resize', () => { resizeCanvas(); initHearts(50); });
+                startHeartAnimation();
+
+                // Slider logic
+                const slidesWrapper = document.getElementById('slidesWrapper');
+                const slides = document.querySelectorAll('.slide');
+                const dotsContainer = document.getElementById('sliderDots');
+                let currentIndex = 0;
+                const totalSlides = slides.length;
+                let autoInterval = null;
+                function createDots() {
+                    dotsContainer.innerHTML = '';
+                    for (let i = 0; i < totalSlides; i++) {
+                        const dot = document.createElement('span');
+                        dot.classList.add('dot');
+                        if (i === currentIndex) dot.classList.add('active');
+                        dot.addEventListener('click', () => { goToSlide(i); resetAutoSlide(); });
+                        dotsContainer.appendChild(dot);
+                    }
+                }
+                function updateDots() { document.querySelectorAll('.dot').forEach((dot, idx) => { if (idx === currentIndex) dot.classList.add('active'); else dot.classList.remove('active'); }); }
+                function goToSlide(index) { currentIndex = (index + totalSlides) % totalSlides; slidesWrapper.style.transform = `translateX(${-currentIndex * 100}%)`; updateDots(); }
+                function nextSlide() { goToSlide(currentIndex + 1); }
+                function startAutoSlide() { if (autoInterval) clearInterval(autoInterval); autoInterval = setInterval(nextSlide, 3500); }
+                function resetAutoSlide() { if (autoInterval) { clearInterval(autoInterval); startAutoSlide(); } }
+                if (slidesWrapper && dotsContainer) { createDots(); goToSlide(0); startAutoSlide(); }
+
+                // Music button toggle (main page)
+                if (musicBtn) {
+                    musicBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (isMusicPlaying) {
+                            musicAudio.pause();
+                            isMusicPlaying = false;
+                            musicBtn.innerHTML = '🎵 မွေးနေ့သီချင်းဖွင့်ရန် 🎵';
+                            showToastMsg("⏸️ သီချင်းခေတ္တရပ်ထားပါသည်");
+                        } else {
+                            musicAudio.play().then(() => {
+                                isMusicPlaying = true;
+                                musicBtn.innerHTML = '🎵 သီချင်းဖွင့်နေသည် (ရပ်ရန်) 🎵';
+                                showToastMsg("🎶 မွေးနေ့သီချင်း ပျော်ပျော်ရွှင်ရွှင် နားဆင်ပါ 🎶");
+                            }).catch(() => showToastMsg("🔇 သီချင်းဖွင့်ရန် အဆင်မပြေပါ"));
+                        }
+                    });
+                }
+
+                // trigger actions for fun buttons (some hidden but we keep)
+                function loadConfettiAndFire(colors) {
+                    if (typeof canvasConfetti !== 'undefined') canvasConfetti({ particleCount: 140, spread: 85, origin: { y: 0.6 }, colors: colors || ['#ff4d6d', '#ffb3c6'] });
+                    else { const script = document.createElement('script'); script.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1'; script.onload = () => canvasConfetti({ particleCount: 140 }); document.head.appendChild(script); }
+                }
+                function triggerAction(action) {
+                    if (action === 'confetti') { loadConfettiAndFire(); showToastMsg("🎉 ပျော်ရွှင်စရာ ပြောင်ပြောင်များ !"); }
+                    else if (action === 'pinkGlow') {
+                        document.body.style.background = "linear-gradient(135deg, #ffe0f0, #ffb7c5)";
+                        showToastMsg("🌸 ပန်းရောင်အလင်းတန်း လှပစွာ ထွန်းလင်း 🌸");
+                        setTimeout(() => { document.body.style.background = "linear-gradient(145deg, #ffe9b0 0%, #ffd5a4 100%)"; }, 2500);
+                    } else if (action === 'flowerShower') { loadConfettiAndFire(['#f3a683', '#f7d794']); showToastMsg("🌼 ပန်းဝတ်ရည်များ ရွာသွန်းနေပါပြီ 🌼"); }
+                    else if (action === 'starBurst') { loadConfettiAndFire(['#f9ca24', '#f6e58d']); showToastMsg("⭐ ကြယ်ပွင့်တွေ တဝင်းဝင်း ⭐"); }
+                    else if (action === 'bigSurprise') { loadConfettiAndFire(['#ff6b6b', '#feca57']); showToastMsg("🎁 အံ့အားသင့်စရာ! အစ်မအတွက် မေတ္တာလက်ဆောင် 🎁"); }
+                }
+                document.querySelectorAll('.fun-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => { e.stopPropagation(); const act = btn.getAttribute('data-action'); if (act) triggerAction(act); });
+                });
+
+                // Home container extra effects
+                const homeContainer = document.getElementById('mainHomeContainer');
+                if (homeContainer) {
+                    homeContainer.addEventListener('click', (e) => {
+                        for (let i=0;i<12;i++) {
+                            const size=20+Math.random()*30, x=Math.random()*canvasWidth, y=Math.random()*canvasHeight;
+                            hearts.push(new HeartBalloon(x,y,size,(Math.random()-0.5)*1.5,(Math.random()-0.8)*1.2-0.5,`hsl(${Math.random()*20+340},70%,65%)`,0.8));
+                        }
+                        document.body.style.background = "linear-gradient(135deg, #ffd9e6, #ffb3c6)";
+                        showToastMsg("💖 ပန်းရောင်အံ့ဖွယ်! အစ်မရေ မွေးနေ့ဂုဏ်ပြုပါတယ် 💖");
+                        setTimeout(() => { document.body.style.background = "linear-gradient(145deg, #ffe9b0 0%, #ffd5a4 100%)"; }, 2800);
+                        triggerAction('confetti');
+                    });
+                }
+                const homeBtnScroll = document.getElementById('homeBtn');
+                if (homeBtnScroll) homeBtnScroll.addEventListener('click', (e) => { e.stopPropagation(); window.scrollTo({ top: 0, behavior: 'smooth' }); showToastMsg("🏠 ပင်မစာမျက်နှာသို့ ကြိုဆိုပါတယ် 🏠"); });
+                // image click change
+                const bodyImg = document.getElementById('bodyImage');
+                const singleImg = document.getElementById('singleImage');
+                const bodyList = ['https://picsum.photos/id/20/400/350', 'https://picsum.photos/id/155/400/350', 'https://picsum.photos/id/42/400/350'];
+                const singleList = ['https://picsum.photos/id/169/400/350', 'https://picsum.photos/id/127/400/350', 'https://picsum.photos/id/96/400/350'];
+                let bIdx=0,sIdx=0;
+                if(bodyImg) bodyImg.addEventListener('click',()=>{ bIdx=(bIdx+1)%bodyList.length; bodyImg.src=bodyList[bIdx]; showToastMsg("🖼️ အစ်မ့်ပုံသစ် လှလှလေး"); });
+                if(singleImg) singleImg.addEventListener('click',()=>{ sIdx=(sIdx+1)%singleList.length; singleImg.src=singleList[sIdx]; showToastMsg("📸 မွေးနေ့အမှတ်တရပုံလေး"); });
+            }
+
+            // ensure main page not visible until splash finishes
+            mainWrapper.classList.remove('show-main');
+            // fallback: if user doesn't click? no, click needed.
+        })();
+    </script>
+</body>
+</html>
